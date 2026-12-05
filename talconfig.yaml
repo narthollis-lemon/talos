@@ -15,7 +15,7 @@ additionalApiServerCertSans:
 - 192.168.174.210
 clusterPodNets:
 - 10.244.0.0/16
-- 2403:580d:885c:fe00::/56
+- 2403:581c:2a42:fe00::/56
 clusterSvcNets:
 - 10.96.0.0/12
 - fc00:0:0:100::/108
@@ -121,13 +121,10 @@ nodes:
         - siderolabs/i915 # Kept in case you use Intel QuickSync for Plex transcoding later
   networkInterfaces:
   - deviceSelector:
-      driver: e1000e # Binds external cluster traffic and the VIP to the internal Intel NIC
+      driver: igc
     dhcp: true
     vip:
       ip: 192.168.174.210
-  - deviceSelector:
-      driver: igc # Binds dedicated Ceph storage traffic to your add-in I226-V NIC
-    dhcp: true
 
 - hostname: rockpi-5b
   ignoreHostname: true # expects hostname etc. to be set via DHCP
