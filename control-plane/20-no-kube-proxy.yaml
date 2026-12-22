@@ -1,0 +1,6 @@
+# Cilium replaces kube-proxy, which all/10-cluster.yaml disables. Talos still
+# adds a default image for it on control plane nodes, so drop that too.
+cluster:
+  proxy:
+    image:
+      $patch: delete
