@@ -12,8 +12,8 @@ until Talos is done; every version below supports it.
 | --- | --- |
 | 1.11.6 | Done 2026-12-22 |
 | 1.12.12 | Done 2026-12-22 |
-| 1.13.14 | Next |
-| 1.14.8 | |
+| 1.13.14 | Done 2026-12-22 |
+| 1.14.8 | Next |
 
 Check for newer patches before starting a hop.
 
@@ -37,6 +37,13 @@ What to expect:
 - A reboot without a drain can leave dozens of failed `cilium-operator` pods. It
   tolerates nodes that aren't ready, so it keeps being sent back to the one
   shutting down. Harmless; delete them afterwards.
+- raspberrypi-4b may briefly report disk pressure as pods move to it. It deletes
+  old images and recovers, but takes no new pods for about 5 minutes. Wait for
+  that before draining a g4 node.
+- `KubeClientCertificateExpiration` can fire after a g4 node is upgraded, from a
+  short-lived client certificate. It clears by itself.
+- raspberrypi-4b may log `hw csum failure` once per boot. The packet is fine:
+  see this [Cilium issue][csum].
 - Don't use `--delete-if-eviction-fails` on the g4 nodes. It bypasses the
   disruption budgets that protect Ceph.
 
@@ -68,15 +75,12 @@ From 1.11.6. No problems, and the Rock 5B booted first time on kernel 6.18.49.
 
 ## 1.13.14
 
-Not started.
+From 1.12.12. No problems, and the Rock 5B booted first time on kernel 6.18.68.
 
-- Stays on kernel 6.18, but now built with Clang and ThinLTO. A Rock 5T
-  [worked on 1.13.3][rock5t]; have physical access to the Rock 5B anyway.
-- Nodes with Ceph RBD volumes can [hang while shutting down][rbd-hang]. 1.13.14
-  puts a time limit on the step suspected of causing it, but the reboot into
-  1.13.14 still runs the 1.12 code. Let topf drain the nodes. If one hangs, the
-  new version is already installed, so power cycle it.
-- Bootstrap manifests, including our `extraManifests`, move to server-side
+- `topf apply` only changed the installer version, and rebooted nothing.
+- Nodes with Ceph RBD volumes can [hang while shutting down][rbd-hang]. Ours
+  didn't. 1.13.14 puts a time limit on the step suspected of causing it.
+- Bootstrap manifests, including our `extraManifests`, moved to server-side
   apply. When a node boots, Talos only creates missing ones and records the rest
   in an inventory; it doesn't update them.
 
@@ -106,7 +110,7 @@ Not started.
 - topf does the upgrades itself. `talosctl` is only used by `healthcheck.sh`,
   and 1.14.8 works against 1.11 nodes.
 
-[rock5t]: https://github.com/siderolabs/sbc-rockchip/issues/112
 [rbd-hang]: https://github.com/siderolabs/talos/issues/13934
+[csum]: https://github.com/cilium/cilium/issues/50133
 [sbc-args]: https://github.com/siderolabs/sbc-rockchip/issues/101
 [sdcard]: https://github.com/siderolabs/talos/issues/14359
