@@ -1,9 +1,10 @@
-# The login config is in 20-authentication.yaml.
+# Who can log in, and what is anonymous, is in 20-authentication.yaml.
 apiVersion: v1alpha1
 kind: KubeAPIServerConfig
 apiPort: 443
-# The probes are anonymous requests, which 20-authentication.yaml turns off.
-# With them on, the kubelet would keep restarting the API server.
+# The probes are anonymous requests, which 20-authentication.yaml only allows on
+# the OIDC discovery paths. With them on, the kubelet would keep restarting the
+# API server.
 startupProbes: false
 certExtraSANs:
   - moya.lemon.narthollis.net
