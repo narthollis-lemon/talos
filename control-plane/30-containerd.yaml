@@ -1,5 +1,5 @@
 # Shared: worker/30-containerd.yaml is a symlink to this file. It isn't in all/
-# because it has to come after 20-authentication.yaml: reordering machine.files
+# because it has to come after 20-authentication.yaml.tpl: reordering machine.files
 # makes Talos reboot the control plane nodes.
 machine:
   files:
