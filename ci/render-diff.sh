@@ -70,14 +70,17 @@ if [ -z "$(ls "$tmp/diffs")" ]; then
   echo "None. Every node renders the same config as before."
   exit
 fi
+# GitHub limits a comment to 65536 characters, shared by all the diffs.
+budget=60000
 for n in "$tmp"/diffs/*.nodes; do
+  size=$(wc -c <"${n%.nodes}.diff")
   echo "**$(paste -sd, "$n" | sed 's/,/, /g')**"
   echo
   echo '````diff'
-  # GitHub limits a comment to 65536 characters.
-  head -c 12000 "${n%.nodes}.diff"
-  [ "$(wc -c <"${n%.nodes}.diff")" -le 12000 ] || printf '\n... truncated, run ci/render-diff.sh locally\n'
+  head -c "$budget" "${n%.nodes}.diff"
+  [ "$size" -le "$budget" ] || printf '\n... truncated, run ci/render-diff.sh locally\n'
   echo '````'
   echo
+  budget=$((size < budget ? budget - size : 0))
 done
 echo "Rendered with throwaway secrets. This compares Git with Git: it doesn't show drift on the nodes, or whether applying will reboot them."
