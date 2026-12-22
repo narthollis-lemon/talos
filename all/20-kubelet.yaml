@@ -1,0 +1,8 @@
+machine:
+  kubelet:
+    extraArgs:
+      rotate-server-certificates: true
+    extraConfig:
+      featureGates:
+        UserNamespacesSupport: true
+        UserNamespacesPodSecurityStandards: true

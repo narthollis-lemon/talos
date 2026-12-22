@@ -1,0 +1,10 @@
+machine:
+  certSANs:
+    - 192.168.174.210
+  features:
+    hostDNS:
+      enabled: false
+      forwardKubeDNSToHost:
+        $patch: delete
+  sysctls:
+    user.max_user_namespaces: "11255"

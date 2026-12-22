@@ -1,0 +1,8 @@
+# Control plane nodes run workloads and take load balancer traffic. Talos adds
+# the label below by default, which would exclude them from the latter.
+cluster:
+  allowSchedulingOnControlPlanes: true
+machine:
+  nodeLabels:
+    node.kubernetes.io/exclude-from-external-load-balancers:
+      $patch: delete

@@ -1,0 +1,46 @@
+name: Machine config
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write # to post the diff
+
+concurrency:
+  group: machine-config-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  diff:
+    runs-on: ubuntu-latest
+    env:
+      TOPF_RELEASE: v0.7.0-rc.1
+      TALOSCTL_RELEASE: v1.11.3 # keep in step with talosVersion in topf.yaml
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # HEAD is the merge commit, HEAD^1 the base branch
+
+      - name: Install topf and talosctl
+        run: |
+          mkdir "$RUNNER_TEMP/bin"
+          curl -sSfL "https://github.com/postfinance/topf/releases/download/$TOPF_RELEASE/topf_linux_amd64.tar.gz" | tar xz -C "$RUNNER_TEMP/bin" topf
+          curl -sSfLo "$RUNNER_TEMP/bin/talosctl" "https://github.com/siderolabs/talos/releases/download/$TALOSCTL_RELEASE/talosctl-linux-amd64"
+          chmod +x "$RUNNER_TEMP/bin/talosctl"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Validate and diff
+        run: |
+          ci/render-diff.sh HEAD^1 > "$RUNNER_TEMP/diff.md"
+          cat "$RUNNER_TEMP/diff.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment on the PR
+        # Pull requests from forks get a read-only token; the summary still has the diff.
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh pr comment ${{ github.event.pull_request.number }}
+          --repo "$GITHUB_REPOSITORY"
+          --body-file "$RUNNER_TEMP/diff.md"
+          --edit-last --create-if-none

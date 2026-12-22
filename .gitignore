@@ -2,3 +2,6 @@ clusterconfig/
 talsecret.sops.yaml
 talconfig.json
 
+output/
+/talosconfig
+/kubeconfig

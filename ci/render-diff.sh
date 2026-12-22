@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Validate the machine configs at HEAD and print, as Markdown, how they differ
+# from a base ref. Both sides are rendered from Git with the same throwaway
+# secrets, so the real ones are never needed and never read.
+#
+# Usage: ci/render-diff.sh [base-ref]     (default: main)
+set -euo pipefail
+
+base=${1:-main}
+cd "$(git rev-parse --show-toplevel)"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+render() { # <ref> <dir>
+  mkdir -p "$tmp/$2" "$tmp/$2-out"
+  git archive "$1" | tar x -C "$tmp/$2"
+  if [ ! -f "$tmp/$2/topf.yaml" ]; then
+    echo "$1 has no topf.yaml, treating it as empty" >&2
+    return
+  fi
+  # topf generates a secrets bundle if there is none; the base reuses HEAD's.
+  [ ! -f "$tmp/secrets" ] || cp "$tmp/secrets" "$tmp/$2/talsecret.sops.yaml"
+  topf --confirm=false --topfconfig "$tmp/$2/topf.yaml" render -o "$tmp/$2-out" >&2
+  cp "$tmp/$2/talsecret.sops.yaml" "$tmp/secrets"
+}
+
+render HEAD head
+for f in "$tmp"/head-out/*.yaml; do
+  talosctl validate -m metal --strict -c "$f" >&2
+done
+render "$base" base
+
+# Nodes with the same diff are reported together.
+mkdir "$tmp/diffs"
+for f in $(cd "$tmp" && ls base-out head-out | grep '\.yaml$' | sort -u); do
+  a=$tmp/base-out/$f b=$tmp/head-out/$f node=${f%.yaml}
+  if [ ! -f "$b" ]; then
+    echo "Node removed." >"$tmp/d"
+  elif [ ! -f "$a" ]; then
+    echo "New node." >"$tmp/d"
+  elif diff -U3 --label base --label head "$a" "$b" >"$tmp/d"; then
+    continue
+  fi
+  id=$(sha256sum <"$tmp/d" | cut -c1-64)
+  cp "$tmp/d" "$tmp/diffs/$id.diff"
+  echo "$node" >>"$tmp/diffs/$id.nodes"
+done
+
+echo "### Machine config changes"
+echo
+if [ -z "$(ls "$tmp/diffs")" ]; then
+  echo "None. Every node renders the same config as before."
+  exit
+fi
+for n in "$tmp"/diffs/*.nodes; do
+  echo "**$(paste -sd, "$n" | sed 's/,/, /g')**"
+  echo
+  echo '````diff'
+  # GitHub limits a comment to 65536 characters.
+  head -c 15000 "${n%.nodes}.diff"
+  [ "$(wc -c <"${n%.nodes}.diff")" -le 15000 ] || printf '\n... truncated, run ci/render-diff.sh locally\n'
+  echo '````'
+  echo
+done
+echo "Rendered with throwaway secrets. This compares Git with Git: it doesn't show drift on the nodes, or whether applying will reboot them."
