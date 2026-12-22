@@ -35,6 +35,7 @@ topf upgrade           # roll out a Talos version or extension change
 Upgrade Talos one minor version at a time, going to the latest patch of each.
 Before the first node, run `./healthcheck.sh healthcheck moya manual`; topf runs
 it again after every node it changes and stops if etcd or Ceph don't recover.
+Keep [UPGRADES.md](UPGRADES.md) up to date as you go.
 
 Upgrade Kubernetes with `talosctl upgrade-k8s`, then update `topf.yaml`.
 
