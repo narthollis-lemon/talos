@@ -3,6 +3,8 @@
 # from a base ref. Both sides are rendered from Git with the same throwaway
 # secrets, so the real ones are never needed and never read.
 #
+# This runs code from HEAD, so read a stranger's branch before running it locally.
+#
 # Usage: ci/render-diff.sh [base-ref]     (default: main)
 set -euo pipefail
 
@@ -26,7 +28,18 @@ render() { # <ref> <dir>
     exit 1
   fi
   printf '\nsecretsPath: %s\n' "$tmp/secrets.yaml" >>"$tmp/$2/topf.yaml"
-  topf --confirm=false --topfconfig "$tmp/$2/topf.yaml" render -o "$tmp/$2-out" >&2
+  # No inherited environment: templates can print variables, and without
+  # BW_SESSION the real secrets provider can't read anything.
+  env -i PATH="$PATH" HOME="$tmp" \
+    topf --confirm=false --topfconfig "$tmp/$2/topf.yaml" render -o "$tmp/$2-out" >&2
+  # Fail closed if the configs hold any secrets but the throwaway ones.
+  id=$(sed -n 's/^ *id: *//p' "$tmp/secrets.yaml" || true)
+  for f in "$tmp/$2-out"/*.yaml; do
+    if [ -z "$id" ] || ! grep -qF -- "$id" "$f"; then
+      echo "$1 wasn't rendered with the throwaway secrets, not showing a diff" >&2
+      exit 1
+    fi
+  done
 }
 
 render HEAD head
@@ -62,8 +75,8 @@ for n in "$tmp"/diffs/*.nodes; do
   echo
   echo '````diff'
   # GitHub limits a comment to 65536 characters.
-  head -c 15000 "${n%.nodes}.diff"
-  [ "$(wc -c <"${n%.nodes}.diff")" -le 15000 ] || printf '\n... truncated, run ci/render-diff.sh locally\n'
+  head -c 12000 "${n%.nodes}.diff"
+  [ "$(wc -c <"${n%.nodes}.diff")" -le 12000 ] || printf '\n... truncated, run ci/render-diff.sh locally\n'
   echo '````'
   echo
 done

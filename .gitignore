@@ -6,3 +6,8 @@ output/
 /talosconfig
 /kubeconfig
 secrets.yaml
+*kubeconfig*
+*talosconfig*
+*secret*.yaml*
+controlplane.yaml
+worker.yaml

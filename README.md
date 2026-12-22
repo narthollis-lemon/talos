@@ -19,11 +19,13 @@ Hostnames are not set here. Control plane VIP is 192.168.174.210.
 
 ## Usage
 
-Secrets live outside this repo, in `~/.private/topf/lemon/secrets.yaml`. Fetch them
-from Bitwarden with `./get-talsecrets.sh`. topf reads them through
-`secrets-provider.sh`, which fails rather than let topf generate a new set.
+topf reads the cluster secrets straight from Bitwarden through
+`secrets-provider.sh`, so unlock the vault first. If they can't be read, it fails
+rather than let topf generate a new set.
 
 ```bash
+export BW_SESSION="$(bw unlock --raw)"
+
 topf render            # write configs to output/, offline (contains secrets)
 topf apply --dry-run   # diff against the running nodes
 topf apply             # apply, asking for confirmation
