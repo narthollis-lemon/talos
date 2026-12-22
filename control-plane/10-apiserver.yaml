@@ -1,0 +1,15 @@
+# The login config is in 20-authentication.yaml.
+apiVersion: v1alpha1
+kind: KubeAPIServerConfig
+apiPort: 443
+# The probes are anonymous requests, which 20-authentication.yaml turns off.
+# With them on, the kubelet would keep restarting the API server.
+startupProbes: false
+certExtraSANs:
+  - moya.lemon.narthollis.net
+  - oidc.moya.lemon.narthollis.net
+  - 192.168.174.210
+extraArgs:
+  feature-gates: UserNamespacesSupport=true,UserNamespacesPodSecurityStandards=true
+  service-account-issuer: https://oidc.moya.lemon.narthollis.net/
+  service-account-jwks-uri: https://oidc.moya.lemon.narthollis.net/openid/v1/jwks

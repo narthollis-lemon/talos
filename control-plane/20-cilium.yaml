@@ -1,0 +1,8 @@
+# Cilium replaces Flannel and kube-proxy, which Talos sets up by default.
+apiVersion: v1alpha1
+kind: KubeProxyConfig
+enabled: false
+---
+apiVersion: v1alpha1
+kind: KubeFlannelCNIConfig
+$patch: delete

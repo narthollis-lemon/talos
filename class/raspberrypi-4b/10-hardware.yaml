@@ -1,0 +1,10 @@
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+provisioning:
+  diskSelector:
+    match: disk.transport == "mmc" && !disk.readonly && !disk.cdrom
+---
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+annotations:
+  model: raspberrypi-4b

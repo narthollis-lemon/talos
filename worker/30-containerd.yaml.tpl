@@ -1,1 +1,0 @@
-../control-plane/30-containerd.yaml.tpl
