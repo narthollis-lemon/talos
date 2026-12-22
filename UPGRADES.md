@@ -119,9 +119,6 @@ fixes nothing we need, and makes containerd wait for a new step at boot.
 
 ## After Talos
 
-- Allow anonymous access to `/.well-known/openid-configuration` and
-  `/openid/v1/jwks` only, in `20-authentication.yaml`. The role
-  binding it needs is already in the argo repo (`infra/oidc-wif`).
 - Try workload isolation on one node. The Ceph RBD plugin uses the host's
   process namespace, so test mounting volumes.
 - Kubernetes 1.34 to 1.37, one minor at a time. Before each, check that the
