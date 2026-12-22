@@ -86,19 +86,36 @@ From 1.12.12. No problems, and the Rock 5B booted first time on kernel 6.18.68.
 
 ## 1.14.8
 
-- Look for `UnattendedInstallConfig` in the CI diff. When it is present, Talos
-  ignores `grubUseUKICmdline: false`, so the ARM boards would lose their kernel
-  arguments at the upgrade after that. Fix: put them in `extraKernelArgs` in
-  `schematic.yaml.tpl`, and check the image has them, as ARM overlays
-  [used to ignore it][sbc-args]:
+Not 1.14.9: it came out on the day we planned this, fixes nothing we need, and
+makes containerd wait for a new step at boot.
+
+- Most settings move to new config documents, and Talos rejects a config that
+  has both forms. topf renders each node for the version it runs, so the patches
+  hold both. Remove the old half once every node is on 1.14.
+- `topf apply` no longer reboots nodes. It restarts containerd once, and the
+  control plane pods on the g4 nodes.
+- The ARM boards' boot arguments are now in `schematic.yaml.tpl`. With
+  `UnattendedInstallConfig`, Talos ignores `grubUseUKICmdline: false` and only
+  uses the arguments in the image. Listing any `console` replaces the default
+  ones, so list them all. To check an image:
   `https://factory.talos.dev/image/<schematic>/v<version>/cmdline-metal-arm64`
-- etcd metrics move from port 2379 to 2383. Check monitoring and firewalls.
+- Two new defaults are off, to keep things as they were: workload isolation, and
+  the API server's health probes, which need anonymous access.
+- A weekly filesystem trim is on.
+- etcd goes from 3.6 to 3.7, which may not be possible to undo. Take a snapshot
+  first.
+- etcd metrics move from port 2379 to 2383. We don't collect them.
 - etcd and the API server require TLS 1.3. Check old clients.
 - 1.14.0 sometimes started SD card nodes in [maintenance mode][sdcard]. The fix
   appears to be in 1.14.2.
 
 ## After Talos
 
+- Allow anonymous access to `/.well-known/openid-configuration` and
+  `/openid/v1/jwks` only, in `20-authentication.yaml.tpl`. It also needs a role
+  binding for `system:service-account-issuer-discovery`.
+- Try workload isolation on one node. The Ceph RBD plugin uses the host's
+  process namespace, so test mounting volumes.
 - Kubernetes 1.34 to 1.37, one minor at a time. Before each, check that the
   `UserNamespacesSupport` and `UserNamespacesPodSecurityStandards` feature gates
   in this repo still exist: components don't start with an unknown gate.
@@ -112,5 +129,4 @@ From 1.12.12. No problems, and the Rock 5B booted first time on kernel 6.18.68.
 
 [rbd-hang]: https://github.com/siderolabs/talos/issues/13934
 [csum]: https://github.com/cilium/cilium/issues/50133
-[sbc-args]: https://github.com/siderolabs/sbc-rockchip/issues/101
 [sdcard]: https://github.com/siderolabs/talos/issues/14359
