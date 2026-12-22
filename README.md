@@ -19,8 +19,9 @@ Hostnames are not set here. Control plane VIP is 192.168.174.210.
 
 ## Usage
 
-Secrets are not in Git. Fetch them from Bitwarden first with `./get-talsecrets.sh`.
-Without `talsecret.sops.yaml`, topf can generate a **new** set of cluster secrets.
+Secrets live outside this repo, in `~/.private/topf/lemon/secrets.yaml`. Fetch them
+from Bitwarden with `./get-talsecrets.sh`. topf reads them through
+`secrets-provider.sh`, which fails rather than let topf generate a new set.
 
 ```bash
 topf render            # write configs to output/, offline (contains secrets)

@@ -5,3 +5,4 @@ talconfig.json
 output/
 /talosconfig
 /kubeconfig
+secrets.yaml

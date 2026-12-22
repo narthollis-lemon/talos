@@ -18,10 +18,15 @@ render() { # <ref> <dir>
     echo "$1 has no topf.yaml, treating it as empty" >&2
     return
   fi
-  # topf generates a secrets bundle if there is none; the base reuses HEAD's.
-  [ ! -f "$tmp/secrets" ] || cp "$tmp/secrets" "$tmp/$2/talsecret.sops.yaml"
+  # Swap the real secrets for a throwaway bundle. topf generates it on the first
+  # render and the second one reuses it, so secrets never show up in the diff.
+  sed -i '/^secrets\(Provider\|Path\):/d' "$tmp/$2/topf.yaml"
+  if grep -qi 'secrets\(provider\|path\)' "$tmp/$2/topf.yaml"; then
+    echo "can't replace the secrets setting in topf.yaml at $1" >&2
+    exit 1
+  fi
+  printf '\nsecretsPath: %s\n' "$tmp/secrets.yaml" >>"$tmp/$2/topf.yaml"
   topf --confirm=false --topfconfig "$tmp/$2/topf.yaml" render -o "$tmp/$2-out" >&2
-  cp "$tmp/$2/talsecret.sops.yaml" "$tmp/secrets"
 }
 
 render HEAD head
