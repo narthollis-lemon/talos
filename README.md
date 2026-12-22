@@ -32,12 +32,17 @@ topf apply             # apply, asking for confirmation
 topf upgrade           # roll out a Talos version or extension change
 ```
 
+Upgrade Talos one minor version at a time, going to the latest patch of each.
+Before the first node, run `./healthcheck.sh healthcheck moya manual`; topf runs
+it again after every node it changes and stops if etcd or Ceph don't recover.
+
 Upgrade Kubernetes with `talosctl upgrade-k8s`, then update `topf.yaml`.
 
 ## Tools
 
 * [topf](https://github.com/postfinance/topf) 0.7 or later (needs node classes)
 * [talosctl](https://www.talos.dev/)
+* kubectl (with an `admin@moya` context) and jq, for `healthcheck.sh`
 * [bw cli](https://bitwarden.com/help/cli/#download-and-install)
 
 ## CI

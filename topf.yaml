@@ -2,10 +2,11 @@
 # that order. There is deliberately no node/ folder: nothing is node specific.
 clusterName: moya
 clusterEndpoint: https://moya.lemon.narthollis.net/
-talosVersion: 1.11.3
+talosVersion: 1.11.6
 kubernetesVersion: 1.34.1
 schematicId: "@schematic.yaml.tpl"
 secretsProvider: ./secrets-provider.sh # reads them from Bitwarden
+healthcheckProvider: ./healthcheck.sh # waits for etcd and Ceph between nodes
 
 nodes:
   - {host: g4-1, ip: 192.168.174.220, role: control-plane, classes: [g4-tower]}
