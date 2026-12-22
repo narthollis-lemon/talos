@@ -11,8 +11,8 @@ until Talos is done; every version below supports it.
 | Talos | Status |
 | --- | --- |
 | 1.11.6 | Done 2026-12-22 |
-| 1.12.12 | Next |
-| 1.13.14 | |
+| 1.12.12 | Done 2026-12-22 |
+| 1.13.14 | Next |
 | 1.14.8 | |
 
 Check for newer patches before starting a hop.
@@ -24,7 +24,8 @@ Check for newer patches before starting a hop.
 3. `topf upgrade`, using `--nodes-filter`: raspberrypi-4b, then rockpi-5b, then
    the g4 nodes. Don't move on until the health check passes.
 4. `topf apply --dry-run`, then `topf apply`. Always after the upgrade: the old
-   version may not know the new config fields.
+   version may not know the new config fields. The dry run says whether it will
+   reboot. Those reboots don't drain the node, so expect short outages.
 5. Update this file.
 
 What to expect:
@@ -33,6 +34,9 @@ What to expect:
 - Pods may sit in `Pending` while a g4 node is down, as the others run short of
   CPU requests. They should clear once it is back.
 - RBD volumes can take a few minutes to move, with `Multi-Attach` warnings.
+- A reboot without a drain can leave dozens of failed `cilium-operator` pods. It
+  tolerates nodes that aren't ready, so it keeps being sent back to the one
+  shutting down. Harmless; delete them afterwards.
 - Don't use `--delete-if-eviction-fails` on the g4 nodes. It bypasses the
   disruption budgets that protect Ceph.
 
@@ -49,22 +53,32 @@ From 1.11.3 (raspberrypi-4b was on 1.11.5). No problems.
 
 ## 1.12.12
 
-Not started.
+From 1.11.6. No problems, and the Rock 5B booted first time on kernel 6.18.49.
 
-- Kernel 6.12 to 6.18. A Rock 5T, similar to our Rock 5B, [boot looped][rock5t]
-  on 1.12.3 to 1.12.8 and worked on 1.13.3. 1.12.12 has a newer kernel than
-  that, but we found no reports for the Rock 5B. Have physical access.
-- containerd 2.2, so Spegel should recover.
+- `topf apply` rebooted every node, because Talos dropped `rbac`,
+  `stableHostname` and `apidCheckExtKeyUsage` from the config. The first and
+  last are now always on, and `HostnameConfig` replaces `stableHostname`. The
+  names stayed the same.
+- containerd 2.2 fixed Spegel. The first upgraded node wasn't ready until a
+  second one gave it a peer.
 - `grubUseUKICmdline: false` on the ARM boards. The new default takes the kernel
   arguments from the image, which lacks the ones the board overlays add:
   `kexec_load_disabled=1`, and on the Rock 5B its serial console and
   `cma=128MB`.
-- `HostnameConfig` replaces `stableHostname`. The names stay the same.
 
 ## 1.13.14
 
+Not started.
+
+- Stays on kernel 6.18, but now built with Clang and ThinLTO. A Rock 5T
+  [worked on 1.13.3][rock5t]; have physical access to the Rock 5B anyway.
+- Nodes with Ceph RBD volumes can [hang while shutting down][rbd-hang]. 1.13.14
+  puts a time limit on the step suspected of causing it, but the reboot into
+  1.13.14 still runs the 1.12 code. Let topf drain the nodes. If one hangs, the
+  new version is already installed, so power cycle it.
 - Bootstrap manifests, including our `extraManifests`, move to server-side
-  apply. Talos also removes ones that are no longer listed.
+  apply. When a node boots, Talos only creates missing ones and records the rest
+  in an inventory; it doesn't update them.
 
 ## 1.14.8
 
@@ -93,5 +107,6 @@ Not started.
   and 1.14.8 works against 1.11 nodes.
 
 [rock5t]: https://github.com/siderolabs/sbc-rockchip/issues/112
+[rbd-hang]: https://github.com/siderolabs/talos/issues/13934
 [sbc-args]: https://github.com/siderolabs/sbc-rockchip/issues/101
 [sdcard]: https://github.com/siderolabs/talos/issues/14359
