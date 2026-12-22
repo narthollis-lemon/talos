@@ -1,0 +1,7 @@
+# Shared: worker/30-containerd.yaml is a symlink to this file.
+apiVersion: v1alpha1
+kind: CRICustomizationConfig
+name: keep-unpacked-layers
+content: |
+  [plugins."io.containerd.cri.v1.images"]
+    discard_unpacked_layers = false

@@ -98,7 +98,7 @@ fixes nothing we need, and makes containerd wait for a new step at boot.
 
 - Most settings move to new config documents, and Talos rejects a config that
   has both forms. topf renders each node for the version it runs, so the patches
-  hold both.
+  held both during the upgrade.
 - `topf apply` no longer reboots nodes. It restarted containerd once, and the
   control plane pods on the g4 nodes.
 - The ARM boards' boot arguments are now in `schematic.yaml.tpl`. With
@@ -119,10 +119,9 @@ fixes nothing we need, and makes containerd wait for a new step at boot.
 
 ## After Talos
 
-- Remove the 1.13 half of the config patches. CI should report no changes.
 - Allow anonymous access to `/.well-known/openid-configuration` and
-  `/openid/v1/jwks` only, in `20-authentication.yaml.tpl`. It also needs a role
-  binding for `system:service-account-issuer-discovery`.
+  `/openid/v1/jwks` only, in `20-authentication.yaml`. The role
+  binding it needs is already in the argo repo (`infra/oidc-wif`).
 - Try workload isolation on one node. The Ceph RBD plugin uses the host's
   process namespace, so test mounting volumes.
 - Kubernetes 1.34 to 1.37, one minor at a time. Before each, check that the
