@@ -42,8 +42,8 @@ What to expect:
   that before draining a g4 node.
 - `KubeClientCertificateExpiration` can fire after a g4 node is upgraded, from a
   short-lived client certificate. It clears by itself.
-- raspberrypi-4b may log `hw csum failure` once per boot. The packet is fine; see
-  this [Cilium issue][csum].
+- raspberrypi-4b may log `hw csum failure` once per boot. The packet is fine:
+  see this [Cilium issue][csum].
 - Don't use `--delete-if-eviction-fails` on the g4 nodes. It bypasses the
   disruption budgets that protect Ceph.
 
@@ -110,7 +110,6 @@ From 1.12.12. No problems, and the Rock 5B booted first time on kernel 6.18.68.
 - topf does the upgrades itself. `talosctl` is only used by `healthcheck.sh`,
   and 1.14.8 works against 1.11 nodes.
 
-[rock5t]: https://github.com/siderolabs/sbc-rockchip/issues/112
 [rbd-hang]: https://github.com/siderolabs/talos/issues/13934
 [csum]: https://github.com/cilium/cilium/issues/50133
 [sbc-args]: https://github.com/siderolabs/sbc-rockchip/issues/101
