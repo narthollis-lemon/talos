@@ -19,8 +19,8 @@ jobs:
     env:
       TOPF_RELEASE: v0.7.0-rc.1
       TOPF_SHA256: 2f2e3882789e44aa1678ac1f8152628daeef0acf73e818c32dd3bbfa8b72ea2b
-      TALOSCTL_RELEASE: v1.12.12 # keep in step with talosVersion in topf.yaml
-      TALOSCTL_SHA256: 3a3ad9fe02df94f8bcfe85a9d982991fbf510a2167fb0e5d1b2c149d6541090e
+      TALOSCTL_RELEASE: v1.13.14 # keep in step with talosVersion in topf.yaml
+      TALOSCTL_SHA256: 8efdba6ff7b39194dc146fed75fd14f0caa7699a150649b64986082f63ce9972
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
