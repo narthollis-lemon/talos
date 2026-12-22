@@ -8,3 +8,11 @@ apiVersion: v1alpha1
 kind: KubeNodeConfig
 annotations:
   model: raspberrypi-4b
+---
+# Keep accepting router advertisements once forwarding is on. Talos sets this as
+# the default for new interfaces, but this board's network driver is built into
+# the kernel, so end0 exists before that. Without it the node loses its IPv6
+# default route soon after boot, and later its global address.
+machine:
+  sysctls:
+    net.ipv6.conf.end0.accept_ra: "2"
