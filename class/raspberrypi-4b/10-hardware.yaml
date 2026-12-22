@@ -2,5 +2,8 @@ machine:
   install:
     diskSelector:
       type: sd
+    # The board's boot arguments come from its overlay and aren't in the UKI, so
+    # the default of true would drop them (kexec off, serial console and so on).
+    grubUseUKICmdline: false
   nodeAnnotations:
     model: raspberrypi-4b
