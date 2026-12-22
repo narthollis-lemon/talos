@@ -13,7 +13,7 @@ until Talos is done; every version below supports it.
 | 1.11.6 | Done 2026-12-22 |
 | 1.12.12 | Done 2026-12-22 |
 | 1.13.14 | Done 2026-12-22 |
-| 1.14.8 | Next |
+| 1.14.8 | Done 2026-12-23 |
 
 Check for newer patches before starting a hop.
 
@@ -40,6 +40,13 @@ What to expect:
 - raspberrypi-4b may briefly report disk pressure as pods move to it. It deletes
   old images and recovers, but takes no new pods for about 5 minutes. Wait for
   that before draining a g4 node.
+- Draining rockpi-5b can send most of its pods to raspberrypi-4b, whose SD card
+  is slow. They took about 9 minutes to start. Wait for them before draining a g4
+  node.
+- `kubectl` fails for up to a minute if the API server restarts on the node that
+  holds the virtual IP, as when applying to it. The address only moves if the
+  node, etcd or the kubelet stops. Use another node until then:
+  `kubectl --server https://<node IP> --tls-server-name moya.lemon.narthollis.net`
 - `KubeClientCertificateExpiration` can fire after a g4 node is upgraded, from a
   short-lived client certificate. It clears by itself.
 - raspberrypi-4b may log `hw csum failure` once per boot. The packet is fine:
@@ -86,31 +93,33 @@ From 1.12.12. No problems, and the Rock 5B booted first time on kernel 6.18.68.
 
 ## 1.14.8
 
-Not 1.14.9: it came out on the day we planned this, fixes nothing we need, and
-makes containerd wait for a new step at boot.
+From 1.13.14. No problems. Not 1.14.9: it came out on the day we planned this,
+fixes nothing we need, and makes containerd wait for a new step at boot.
 
 - Most settings move to new config documents, and Talos rejects a config that
   has both forms. topf renders each node for the version it runs, so the patches
-  hold both. Remove the old half once every node is on 1.14.
-- `topf apply` no longer reboots nodes. It restarts containerd once, and the
+  hold both.
+- `topf apply` no longer reboots nodes. It restarted containerd once, and the
   control plane pods on the g4 nodes.
 - The ARM boards' boot arguments are now in `schematic.yaml.tpl`. With
   `UnattendedInstallConfig`, Talos ignores `grubUseUKICmdline: false` and only
   uses the arguments in the image. Listing any `console` replaces the default
-  ones, so list them all. To check an image:
+  ones, so list them all. The next Talos upgrade is the first to boot with them,
+  so check `/proc/cmdline` on raspberrypi-4b before going on. To check an image:
   `https://factory.talos.dev/image/<schematic>/v<version>/cmdline-metal-arm64`
 - Two new defaults are off, to keep things as they were: workload isolation, and
   the API server's health probes, which need anonymous access.
 - A weekly filesystem trim is on.
-- etcd goes from 3.6 to 3.7, which may not be possible to undo. Take a snapshot
-  first.
-- etcd metrics move from port 2379 to 2383. We don't collect them.
+- etcd went from 3.6 to 3.7, which may not be possible to undo. We took a
+  snapshot first.
+- etcd metrics moved from port 2379 to 2383. We don't collect them.
 - etcd and the API server require TLS 1.3. Check old clients.
-- 1.14.0 sometimes started SD card nodes in [maintenance mode][sdcard]. The fix
-  appears to be in 1.14.2.
+- 1.14.0 sometimes started SD card nodes in [maintenance mode][sdcard]. Ours
+  started normally.
 
 ## After Talos
 
+- Remove the 1.13 half of the config patches. CI should report no changes.
 - Allow anonymous access to `/.well-known/openid-configuration` and
   `/openid/v1/jwks` only, in `20-authentication.yaml.tpl`. It also needs a role
   binding for `system:service-account-issuer-discovery`.
