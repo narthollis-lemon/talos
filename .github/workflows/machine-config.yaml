@@ -1,0 +1,63 @@
+name: Machine config
+on:
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: machine-config-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # Runs code from the pull request, so it only gets read access.
+  diff:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      markdown: ${{ steps.diff.outputs.markdown }}
+    env:
+      TOPF_RELEASE: v0.7.0-rc.1
+      TOPF_SHA256: 2f2e3882789e44aa1678ac1f8152628daeef0acf73e818c32dd3bbfa8b72ea2b
+      TALOSCTL_RELEASE: v1.11.3 # keep in step with talosVersion in topf.yaml
+      TALOSCTL_SHA256: 7cd3a0d25a8f2dea343c2815431cc07d3e80bab124e7c3e22738819dc09c1b3f
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # HEAD is the merge commit, HEAD^1 the base branch
+          persist-credentials: false
+
+      - name: Install topf and talosctl
+        run: |
+          mkdir "$RUNNER_TEMP/bin" && cd "$RUNNER_TEMP/bin"
+          curl -sSfLo topf.tar.gz "https://github.com/postfinance/topf/releases/download/$TOPF_RELEASE/topf_linux_amd64.tar.gz"
+          curl -sSfLo talosctl "https://github.com/siderolabs/talos/releases/download/$TALOSCTL_RELEASE/talosctl-linux-amd64"
+          printf '%s  %s\n' "$TOPF_SHA256" topf.tar.gz "$TALOSCTL_SHA256" talosctl | sha256sum -c
+          tar xzf topf.tar.gz topf
+          chmod +x talosctl
+          echo "$PWD" >> "$GITHUB_PATH"
+
+      - name: Validate and diff
+        id: diff
+        run: |
+          ci/render-diff.sh HEAD^1 > "$RUNNER_TEMP/diff.md"
+          cat "$RUNNER_TEMP/diff.md" >> "$GITHUB_STEP_SUMMARY"
+          end=$(openssl rand -hex 16)
+          { echo "markdown<<$end"; cat "$RUNNER_TEMP/diff.md"; echo "$end"; } >> "$GITHUB_OUTPUT"
+
+  # Can write to pull requests, so it runs nothing from this one.
+  comment:
+    needs: diff
+    # Forks get a read-only token; the job summary still has the diff.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          MARKDOWN: ${{ needs.diff.outputs.markdown }}
+          PR: ${{ github.event.pull_request.number }}
+        run: >-
+          printf '%s\n' "$MARKDOWN" |
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file - --edit-last --create-if-none

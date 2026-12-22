@@ -1,0 +1,6 @@
+machine:
+  install:
+    diskSelector:
+      type: sd
+  nodeAnnotations:
+    model: raspberrypi-4b

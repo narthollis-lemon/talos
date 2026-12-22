@@ -1,0 +1,17 @@
+cluster:
+  controlPlane:
+    localAPIServerPort: 443
+  apiServer:
+    certSANs:
+      - moya.lemon.narthollis.net
+      - oidc.moya.lemon.narthollis.net
+      - 192.168.174.210
+    extraVolumes:
+      - hostPath: /var/apiServer/
+        mountPath: /etc/config
+        readonly: true
+    extraArgs:
+      authentication-config: /etc/config/auth-configuration.yaml
+      feature-gates: UserNamespacesSupport=true,UserNamespacesPodSecurityStandards=true
+      service-account-issuer: https://oidc.moya.lemon.narthollis.net/
+      service-account-jwks-uri: https://oidc.moya.lemon.narthollis.net/openid/v1/jwks
