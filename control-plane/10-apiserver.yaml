@@ -11,6 +11,5 @@ certExtraSANs:
   - oidc.moya.lemon.narthollis.net
   - 192.168.174.210
 extraArgs:
-  feature-gates: UserNamespacesSupport=true,UserNamespacesPodSecurityStandards=true
   service-account-issuer: https://oidc.moya.lemon.narthollis.net/
   service-account-jwks-uri: https://oidc.moya.lemon.narthollis.net/openid/v1/jwks
