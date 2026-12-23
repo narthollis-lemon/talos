@@ -121,9 +121,11 @@ fixes nothing we need, and makes containerd wait for a new step at boot.
 
 - Try workload isolation on one node. The Ceph RBD plugin uses the host's
   process namespace, so test mounting volumes.
-- Kubernetes 1.34 to 1.37, one minor at a time. Before each, check that the
-  `UserNamespacesSupport` and `UserNamespacesPodSecurityStandards` feature gates
-  in this repo still exist: components don't start with an unknown gate.
+- Kubernetes 1.34 to 1.37, one minor at a time. Before each, check that any
+  feature gate set in this repo still exists: components don't start with an
+  unknown gate. None are set now. 1.35 removed
+  `UserNamespacesPodSecurityStandards`, and `UserNamespacesSupport` has been on
+  by default since 1.33.
 
 ## Good to know
 
