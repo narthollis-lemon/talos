@@ -17,7 +17,7 @@ Latest patch of each minor, one minor at a time.
 | Kubernetes | Status |
 | --- | --- |
 | 1.35.12 | Done 2026-12-23 |
-| 1.36 | Next |
+| 1.36.8 | Done 2026-12-23 |
 | 1.37 | Waiting for a Cilium release tested on it: 1.20 stops at 1.36 |
 
 Check for newer patches before starting a hop.
@@ -141,10 +141,17 @@ fixes nothing we need, and makes containerd wait for a new step at boot.
 The upgrade also updates CoreDNS and our `extraManifests`, which follow the
 latest metrics-server and kubelet-serving-cert-approver.
 
+Each new API server may fail once or twice with `address already in use` while
+the old one lets go of port 443. It recovers by itself.
+
 ### 1.35.12
 
 From 1.34.1. No problems. `UserNamespacesPodSecurityStandards` was removed, so
 both user namespace gates were dropped first.
+
+### 1.36.8
+
+From 1.35.12. No problems, and no config changes needed.
 
 ## Good to know
 

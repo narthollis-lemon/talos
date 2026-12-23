@@ -3,7 +3,7 @@
 clusterName: moya
 clusterEndpoint: https://moya.lemon.narthollis.net/
 talosVersion: 1.14.8
-kubernetesVersion: 1.35.12
+kubernetesVersion: 1.36.8
 schematicId: "@schematic.yaml.tpl"
 secretsProvider: ./secrets-provider.sh # reads them from Bitwarden
 healthcheckProvider: ./healthcheck.sh # waits for etcd and Ceph between nodes
