@@ -5,8 +5,7 @@ This repo is public: keep secrets and security weaknesses out of here.
 
 ## Progress
 
-Latest patch of each minor, one minor at a time. Kubernetes stays on 1.34.1
-until Talos is done; every version below supports it.
+Latest patch of each minor, one minor at a time.
 
 | Talos | Status |
 | --- | --- |
@@ -14,6 +13,12 @@ until Talos is done; every version below supports it.
 | 1.12.12 | Done 2026-12-22 |
 | 1.13.14 | Done 2026-12-22 |
 | 1.14.8 | Done 2026-12-23 |
+
+| Kubernetes | Status |
+| --- | --- |
+| 1.35.12 | Done 2026-12-23 |
+| 1.36 | Next |
+| 1.37 | Waiting for a Cilium release tested on it: 1.20 stops at 1.36 |
 
 Check for newer patches before starting a hop.
 
@@ -121,11 +126,25 @@ fixes nothing we need, and makes containerd wait for a new step at boot.
 
 - Try workload isolation on one node. The Ceph RBD plugin uses the host's
   process namespace, so test mounting volumes.
-- Kubernetes 1.34 to 1.37, one minor at a time. Before each, check that any
-  feature gate set in this repo still exists: components don't start with an
-  unknown gate. None are set now. 1.35 removed
-  `UserNamespacesPodSecurityStandards`, and `UserNamespacesSupport` has been on
-  by default since 1.33.
+
+## Kubernetes
+
+1. Check that any feature gate set in this repo still exists in the new version:
+   components don't start with an unknown gate. None are set now. Apply any
+   change to all five nodes, workers included, before upgrading.
+2. `talosctl -n 192.168.174.220 upgrade-k8s --to <version> --dry-run`
+3. Take an etcd snapshot. It contains secrets, so keep it out of this repo.
+4. Run the upgrade without `--dry-run`. One node is enough: it finds the rest.
+5. Set `kubernetesVersion` in `topf.yaml`. Don't run `topf apply` before that is
+   merged and pulled, as it would put the old version back.
+
+The upgrade also updates CoreDNS and our `extraManifests`, which follow the
+latest metrics-server and kubelet-serving-cert-approver.
+
+### 1.35.12
+
+From 1.34.1. No problems. `UserNamespacesPodSecurityStandards` was removed, so
+both user namespace gates were dropped first.
 
 ## Good to know
 
