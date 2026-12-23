@@ -138,8 +138,20 @@ fixes nothing we need, and makes containerd wait for a new step at boot.
 5. Set `kubernetesVersion` in `topf.yaml`. Don't run `topf apply` before that is
    merged and pulled, as it would put the old version back.
 
-The upgrade also updates CoreDNS and our `extraManifests`, which follow the
-latest metrics-server and kubelet-serving-cert-approver.
+The upgrade also updates CoreDNS and our `extraManifests`.
+
+### Extra manifests
+
+kubelet-serving-cert-approver is pinned in `control-plane/30-manifests.yaml`, and
+Renovate opens pull requests for new versions. After merging one:
+
+1. `topf apply --dry-run`, then `topf apply`, to give the nodes the new URL.
+2. `talosctl -n 192.168.174.220 upgrade-k8s --to <current version> --dry-run`,
+   then again without `--dry-run`. Talos only updates existing manifests during
+   this command, so it is needed even when Kubernetes stays the same. It also
+   deletes the resources of any manifest that was removed from the config.
+
+metrics-server is in the argo repo.
 
 Each new API server may fail once or twice with `address already in use` while
 the old one lets go of port 443. It recovers by itself.

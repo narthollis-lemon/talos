@@ -46,6 +46,12 @@ Upgrade Kubernetes with `talosctl upgrade-k8s`, then update `topf.yaml`.
 * kubectl (with an `admin@moya` context) and jq, for `healthcheck.sh`
 * [bw cli](https://bitwarden.com/help/cli/#download-and-install)
 
+## Renovate
+
+Renovate opens pull requests for the cert approver and CI tools. New Talos
+and Kubernetes versions are only listed on its dashboard issue, because those
+upgrades are planned with [UPGRADES.md](UPGRADES.md).
+
 ## CI
 
 Pull requests get a comment showing how each node's rendered config changes.
