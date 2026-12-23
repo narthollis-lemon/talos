@@ -1,0 +1,65 @@
+{
+    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+    "extends": [
+        "config:recommended",
+        ":dependencyDashboard"
+    ],
+    "assignees": ["narthollis"],
+    "reviewers": ["narthollis"],
+    "customManagers": [
+        {
+            "customType": "regex",
+            "description": "Bootstrap manifests",
+            "managerFilePatterns": ["/^control-plane/30-manifests\\.yaml$/"],
+            "matchStrings": [
+                "https://raw\\.githubusercontent\\.com/(?<depName>[^/\\s]+/[^/\\s]+)/(?<currentValue>v[^/\\s]+)/"
+            ],
+            "datasourceTemplate": "github-releases"
+        },
+        {
+            "customType": "regex",
+            "description": "CI tools and their checksums",
+            "managerFilePatterns": ["/^\\.github/workflows/machine-config\\.yaml$/"],
+            "matchStrings": ["TOPF_RELEASE: (?<currentValue>\\S+)\\s+TOPF_SHA256: (?<currentDigest>[a-f0-9]{64})"],
+            "depNameTemplate": "postfinance/topf",
+            "datasourceTemplate": "github-release-attachments"
+        },
+        {
+            "customType": "regex",
+            "managerFilePatterns": ["/^\\.github/workflows/machine-config\\.yaml$/"],
+            "matchStrings": ["TALOSCTL_RELEASE: (?<currentValue>\\S+)[^\\n]*\\s+TALOSCTL_SHA256: (?<currentDigest>[a-f0-9]{64})"],
+            "depNameTemplate": "siderolabs/talos",
+            "datasourceTemplate": "github-release-attachments"
+        },
+        {
+            "customType": "regex",
+            "description": "Cluster versions",
+            "managerFilePatterns": ["/^topf\\.yaml$/"],
+            "matchStrings": ["talosVersion: (?<currentValue>\\S+)"],
+            "depNameTemplate": "siderolabs/talos",
+            "datasourceTemplate": "github-releases",
+            "extractVersionTemplate": "^v(?<version>.+)$"
+        },
+        {
+            "customType": "regex",
+            "managerFilePatterns": ["/^topf\\.yaml$/"],
+            "matchStrings": ["kubernetesVersion: (?<currentValue>\\S+)"],
+            "depNameTemplate": "kubernetes/kubernetes",
+            "datasourceTemplate": "github-releases",
+            "extractVersionTemplate": "^v(?<version>.+)$"
+        }
+    ],
+    "packageRules": [
+        {
+            "description": "Planned by hand with UPGRADES.md, one minor version at a time, so only list these on the dashboard",
+            "matchPackageNames": ["siderolabs/talos", "kubernetes/kubernetes"],
+            "dependencyDashboardApproval": true,
+            "separateMinorPatch": true,
+            "separateMultipleMinor": true
+        },
+        {
+            "matchPackageNames": ["siderolabs/talos"],
+            "groupName": "Talos"
+        }
+    ]
+}
