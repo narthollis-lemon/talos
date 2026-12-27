@@ -1,7 +1,0 @@
-# Temporary: nodes keep their pod ranges until they are recreated, and the
-# controller manager won't start while they have one outside podSubnets. New nodes
-# don't get a range while this is here. Delete it once every node has moved.
-apiVersion: v1alpha1
-kind: KubeControllerManagerConfig
-extraArgs:
-  controllers: -node-ipam-controller
