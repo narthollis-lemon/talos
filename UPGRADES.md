@@ -117,7 +117,8 @@ fixes nothing we need, and makes containerd wait for a new step at boot.
 - A weekly filesystem trim is on.
 - etcd went from 3.6 to 3.7, which may not be possible to undo. We took a
   snapshot first.
-- etcd metrics moved from port 2379 to 2383. We don't collect them.
+- etcd metrics moved from port 2379 to 2383. We didn't collect them then; now
+  Prometheus uses port 2381, from `control-plane/20-etcd.yaml`.
 - etcd and the API server require TLS 1.3. Check old clients.
 - 1.14.0 sometimes started SD card nodes in [maintenance mode][sdcard]. Ours
   started normally.

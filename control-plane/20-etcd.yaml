@@ -1,0 +1,7 @@
+# Lets Prometheus collect etcd's metrics. This port serves only metrics and
+# health, over plain HTTP. The default one (2383) needs a client certificate,
+# which would also give Prometheus full access to etcd.
+cluster:
+  etcd:
+    extraArgs:
+      listen-metrics-urls: http://0.0.0.0:2381
