@@ -1,0 +1,8 @@
+# Nodes also have IPv6 addresses from the ISP, and Kubernetes would pick one of
+# those. These never change, whatever the ISP does.
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+nodeIP:
+  validSubnets:
+    - 192.168.174.0/24
+    - fd00:174::/64
