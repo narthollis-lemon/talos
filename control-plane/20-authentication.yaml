@@ -2,6 +2,10 @@
 # The role binding they need is in the argo repo (infra/oidc-wif).
 # This replaces the default config, so "anonymous" has to be here: without it
 # every path would accept anonymous requests.
+#
+# People sign in with Kanidm through one of two logins. What each can do is in the argo repo
+# (infra/kubectl-login), and depends on these prefixes. Keep them different, and never bind
+# anything but read-only access to the "kanidm:" ones.
 apiVersion: v1alpha1
 kind: KubeAuthenticationConfig
 configuration:
@@ -10,3 +14,35 @@ configuration:
     conditions:
       - path: /.well-known/openid-configuration
       - path: /openid/v1/jwks
+  jwt:
+    - issuer:
+        url: https://auth.moya.lemon.narthollis.net/oauth2/openid/kubectl
+        audiences:
+          - kubectl
+      claimMappings:
+        username:
+          claim: preferred_username
+          prefix: 'kanidm:'
+        groups:
+          claim: groups
+          prefix: 'kanidm:'
+        uid:
+          claim: sub
+    - issuer:
+        url: https://auth.moya.lemon.narthollis.net/oauth2/openid/kubectl-admin
+        audiences:
+          - kubectl-admin
+      # Tokens last 15 minutes. Together with the 20 minute limit in the kubeconfig, this means
+      # a full sign-in about every 30 minutes, and never more than 35.
+      claimValidationRules:
+        - expression: has(claims.auth_time) && claims.exp - claims.auth_time <= 2100
+          message: signed in too long ago
+      claimMappings:
+        username:
+          claim: preferred_username
+          prefix: 'kanidm-admin:'
+        groups:
+          claim: groups
+          prefix: 'kanidm-admin:'
+        uid:
+          claim: sub
