@@ -1,0 +1,11 @@
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+provisioning:
+  diskSelector:
+    match: glob("naa.*", disk.wwid) && disk.transport != "" && !disk.rotational && !disk.readonly && !disk.cdrom
+---
+# No narthollis.net/rook-node label: Rook would turn any empty disk into an OSD.
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+annotations:
+  model: hp-elitedesk-800-g2-mini

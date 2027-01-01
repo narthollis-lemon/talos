@@ -12,5 +12,8 @@ nodes:
   - {host: g4-1, ip: 192.168.174.220, role: control-plane, classes: [g4-tower]}
   - {host: g4-2, ip: 192.168.174.222, role: control-plane, classes: [g4-tower]}
   - {host: g4-3, ip: 192.168.174.224, role: control-plane, classes: [g4-tower]}
+  - {host: g2-1, ip: 192.168.174.211, role: worker, classes: [g2-mini]}
+  - {host: g2-2, ip: 192.168.174.212, role: worker, classes: [g2-mini]}
+  - {host: g2-3, ip: 192.168.174.213, role: worker, classes: [g2-mini]}
   - {host: rockpi-5b, ip: 192.168.174.215, role: worker, classes: [rockpi-5b]}
   - {host: raspberrypi-4b, ip: 192.168.174.214, role: worker, classes: [raspberrypi-4b]}

@@ -1,4 +1,4 @@
-{{- if has "g4-tower" .Node.Classes -}}
+{{- if or (has "g4-tower" .Node.Classes) (has "g2-mini" .Node.Classes) -}}
 customization:
   systemExtensions:
     officialExtensions:
