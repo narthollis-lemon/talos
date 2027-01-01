@@ -27,7 +27,7 @@ Check for newer patches before starting a hop.
 1. Read the release notes and the config diff CI posts on the pull request.
 2. Merge, pull, then `./healthcheck.sh healthcheck moya manual`.
 3. `topf upgrade`, using `--nodes-filter`: raspberrypi-4b, then rockpi-5b, then
-   the g4 nodes. Don't move on until the health check passes.
+   the g2 nodes, then the g4 nodes. Don't move on until the health check passes.
 4. `topf apply --dry-run`, then `topf apply`. Always after the upgrade: the old
    version may not know the new config fields. The dry run says whether it will
    reboot. Those reboots don't drain the node, so expect short outages.
@@ -132,7 +132,7 @@ fixes nothing we need, and makes containerd wait for a new step at boot.
 
 1. Check that any feature gate set in this repo still exists in the new version:
    components don't start with an unknown gate. None are set now. Apply any
-   change to all five nodes, workers included, before upgrading.
+   change to every node, workers included, before upgrading.
 2. `talosctl -n 192.168.174.220 upgrade-k8s --to <version> --dry-run`
 3. Take an etcd snapshot. It contains secrets, so keep it out of this repo.
 4. Run the upgrade without `--dry-run`. One node is enough: it finds the rest.
