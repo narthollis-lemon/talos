@@ -50,32 +50,17 @@ Upgrade Kubernetes with `talosctl upgrade-k8s`, then update `topf.yaml`.
 
 1. Install [kubelogin](https://github.com/int128/kubelogin) as `kubectl-oidc_login`
    somewhere on your `PATH`.
-2. Add the file in this repo to `KUBECONFIG`, after what's already there or the
-   standard location. Run one of these from the top of this repo, only once. It
-   applies to new shells too.
-
-   fish:
-
-   ```fish
-   set -q KUBECONFIG; or set -Ux KUBECONFIG "$HOME/.kube/config"
-   set -Ux KUBECONFIG "$KUBECONFIG:$PWD/kubeconfig.yaml"
-   ```
-
-   bash:
-
-   ```bash
-   echo "export KUBECONFIG=\"${KUBECONFIG:-$HOME/.kube/config}:$PWD/kubeconfig.yaml\"" >> ~/.bashrc
-   source ~/.bashrc
-   ```
-
-   Keep your own file first: `kubectl` saves changes such as the current context
-   there, rather than in the file in Git. Then make the read-only context the default:
+2. Run `./setup.fish` or `./setup.bash`, then open a new shell. It adds the file to
+   `KUBECONFIG`, after what you already have there or `~/.kube/config`. It's safe to
+   run again, and you need to if you move this repo.
+3. Make the read-only context the default. `kubectl` saves this in your own file, not
+   the one in Git:
 
    ```bash
    kubectl config use-context moya
    ```
 
-3. Check both with `kubectl auth whoami` and
+4. Check both with `kubectl auth whoami` and
    `kubectl --context moya-admin auth whoami`.
 
 People, groups and what each group can do are in the argo repo
