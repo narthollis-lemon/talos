@@ -50,11 +50,26 @@ Upgrade Kubernetes with `talosctl upgrade-k8s`, then update `topf.yaml`.
 
 1. Install [kubelogin](https://github.com/int128/kubelogin) as `kubectl-oidc_login`
    somewhere on your `PATH`.
-2. Add the file to your own config, from the top of this repo (fish). Yours goes
-   first, so switching context doesn't change the one in Git:
+2. Set `KUBECONFIG` to the standard location and the file in this repo. Run one of
+   these from the top of this repo. It applies to new shells too.
+
+   fish:
 
    ```fish
-   set -Ux KUBECONFIG ~/.kube/config:(pwd)/kubeconfig.yaml
+   set -Ux KUBECONFIG "$HOME/.kube/config:$PWD/kubeconfig.yaml"
+   ```
+
+   bash:
+
+   ```bash
+   echo "export KUBECONFIG=\"\$HOME/.kube/config:$PWD/kubeconfig.yaml\"" >> ~/.bashrc
+   source ~/.bashrc
+   ```
+
+   Keep `~/.kube/config` first: `kubectl` saves changes such as the current context
+   there, rather than in the file in Git. Then make the read-only context the default:
+
+   ```bash
    kubectl config use-context moya
    ```
 
