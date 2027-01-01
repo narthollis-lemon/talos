@@ -64,14 +64,23 @@ Upgrade Kubernetes with `talosctl upgrade-k8s`, then update `topf.yaml`.
    `kubectl --context moya-admin auth whoami`.
 
 People, groups and what each group can do are in the argo repo
-(`infra/kanidm`, `infra/kubectl-login`). Keep an `admin@moya` login as well: it
-works when Kanidm is down, and `healthcheck.sh` uses it.
+(`infra/kanidm`, `infra/kubectl-login`).
+
+If Kanidm is down, make a temporary admin login from the cluster secrets. It can't
+be revoked, so keep it short and delete the file afterwards:
+
+```bash
+(umask 077; topf kubeconfig --validity 1h > "$XDG_RUNTIME_DIR/kubeconfig")
+kubectl --kubeconfig "$XDG_RUNTIME_DIR/kubeconfig" get nodes
+```
+
+`healthcheck.sh` makes its own in the same way.
 
 ## Tools
 
 * [topf](https://github.com/postfinance/topf) 0.7 or later (needs node classes)
 * [talosctl](https://www.talos.dev/)
-* kubectl (with an `admin@moya` context) and jq, for `healthcheck.sh`
+* kubectl and jq, for `healthcheck.sh`
 * [bw cli](https://bitwarden.com/help/cli/#download-and-install)
 
 ## Renovate
