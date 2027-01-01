@@ -7,6 +7,8 @@ output/
 /kubeconfig
 secrets.yaml
 *kubeconfig*
+# This one signs in with Kanidm and has no credentials. Keep it that way: this repo is public.
+!/kubeconfig.yaml
 *talosconfig*
 *secret*.yaml*
 controlplane.yaml

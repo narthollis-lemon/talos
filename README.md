@@ -39,6 +39,34 @@ Keep [UPGRADES.md](UPGRADES.md) up to date as you go.
 
 Upgrade Kubernetes with `talosctl upgrade-k8s`, then update `topf.yaml`.
 
+## kubectl
+
+`kubeconfig.yaml` has no credentials. Its two contexts sign in with Kanidm:
+
+| Context | Access | Lasts |
+| --- | --- | --- |
+| `moya` | Read-only without secrets, even for admins | Until unused for 7 days |
+| `moya-admin` | Full | About 30 minutes |
+
+1. Install [kubelogin](https://github.com/int128/kubelogin) as `kubectl-oidc_login`
+   somewhere on your `PATH`.
+2. Run `./setup.fish` or `./setup.bash`, then open a new shell. It adds the file to
+   `KUBECONFIG`, after what you already have there or `~/.kube/config`. It's safe to
+   run again, and you need to if you move this repo.
+3. Make the read-only context the default. `kubectl` saves this in your own file, not
+   the one in Git:
+
+   ```bash
+   kubectl config use-context moya
+   ```
+
+4. Check both with `kubectl auth whoami` and
+   `kubectl --context moya-admin auth whoami`.
+
+People, groups and what each group can do are in the argo repo
+(`infra/kanidm`, `infra/kubectl-login`). Keep an `admin@moya` login as well: it
+works when Kanidm is down, and `healthcheck.sh` uses it.
+
 ## Tools
 
 * [topf](https://github.com/postfinance/topf) 0.7 or later (needs node classes)
